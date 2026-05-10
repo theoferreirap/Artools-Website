@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ARTools Precision Series</title>
+    <meta name="description" content="A caneta mais tecnológica do mundo." />
+
+    <!-- Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link
+        href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&family=Space+Grotesk:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet">
+
+    <!-- Tailwind & Icons -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://code.iconify.design/iconify-icon/1.0.7/iconify-icon.min.js"></script>
+
+    <!-- GSAP & Lenis -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.42/dist/lenis.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                        display: ['Space Grotesk', 'sans-serif'],
+                    },
+                    colors: {
+                        stone: {
+                            50: '#fafaf9',
+                            100: '#f5f5f4',
+                            200: '#e7e5e4',
+                            300: '#d6d3d1',
+                            400: '#a8a29e',
+                            500: '#78716c',
+                            600: '#57534e',
+                            700: '#44403c',
+                            800: '#292524',
+                            900: '#1c1917',
+                        },
+                        'surface-light': '#EAEAE5',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base / Reset from Design System */
+        body {
+            background-color: #EAEAE5;
+            color: #1C1C1C;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Noise Texture / Premium Grain */
+        .noise {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.06;
+            pointer-events: none;
+            z-index: 9999;
+            mix-blend-mode: overlay;
+            background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noiseFilter'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noiseFilter)'/%3E%3C/svg%3E");
+        }
+
+        /* Shimmer Beam Animation for Buttons */
+        @keyframes shimmer {
+            from { transform: translateX(-100%) skewX(-15deg); }
+            to { transform: translateX(200%) skewX(-15deg); }
+        }
+
+        /* Outline Text */
+        .text-outline {
+            color: transparent;
+            -webkit-text-stroke: 1.5px #1c1917;
+        }
+
+        /* Hero Layout Constraints */
+        .hero-container {
+            height: 250vh;
+            /* Scroll area */
+        }
+
+        .hero-sticky {
+            position: sticky;
+            top: 0;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+        }
+
+        /* Video Canvas Overlay */
+        #video-canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            z-index: 0;
+            opacity: 0.9;
+        }
+
+        .hero-gradient {
+            position: absolute;
+            inset: 0;
+            background: linear-gradient(90deg, #EAEAE5 0%, rgba(234, 234, 229, 0.7) 40%, transparent 100%);
+            z-index: 1;
+        }
+
+        @media (max-width: 768px) {
+            .hero-gradient {
+                background: linear-gradient(180deg, #EAEAE5 0%, rgba(234, 234, 229, 0.8) 50%, transparent 100%);
+            }
+        }
+
+        /* Content Layer */
+        .content-layer {
+            position: relative;
+            z-index: 10;
+            width: 100%;
+            height: 100%;
+        }
+
+        /* Pulse Badge */
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            background-color: #22c55e;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0.7);
+            }
+
+            70% {
+                box-shadow: 0 0 0 6px rgba(34, 197, 94, 0);
+            }
+
+            100% {
+                box-shadow: 0 0 0 0 rgba(34, 197, 94, 0);
+            }
+        }
+
+        /* Premium Buttons */
+        .btn-premium {
+            position: relative;
+            overflow: hidden;
+            transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .btn-premium::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #44403c;
+            transform: translateY(100%);
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+            z-index: -1;
+        }
+
+        .btn-premium:hover::after {
+            transform: translateY(0);
+        }
+
+        .btn-premium:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.2);
+        }
+
+        /* Scroll Hint Line */
+        .scroll-line {
+            width: 1px;
+            height: 60px;
+            background: rgba(28, 25, 23, 0.2);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .scroll-line::after {
+            content: '';
+            position: absolute;
+            top: -100%;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: #1c1917;
+            animation: scrollLine 2s ease-in-out infinite;
+        }
+
+        @keyframes scrollLine {
+            0% {
+                top: -100%;
+            }
+
+            50% {
+                top: 100%;
+            }
+
+            100% {
+                top: 100%;
+            }
+        }
+
+        /* Custom Scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: #EAEAE5;
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: #d6d3d1;
+            border-radius: 4px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: #a8a29e;
+        }
+
+        /* Hide video element */
+        #scrub-video {
+            display: none;
+        }
+
+        /* Flashlight Effect */
+        .flashlight-card { background: rgba(20, 20, 20, 0.4); backdrop-filter: blur(12px); border: 1px solid rgba(255, 255, 255, 0.1); }
+        .flashlight-card::before {
+            content: "";
+            position: absolute;
+            inset: 0px;
+            background: radial-gradient(
+                800px circle at var(--mouse-x) var(--mouse-y),
+                rgba(255, 255, 255, 0.12),
+                transparent 40%
+            );
+            opacity: 0;
+            transition: opacity 0.5s;
+            pointer-events: none;
+            z-index: 2;
+        }
+        .flashlight-card:hover::before { opacity: 1; }
+    </style>
+</head>
+
+<body class="bg-[#EAEAE5] overflow-x-hidden selection:bg-stone-900 selection:text-white relative">
+
+    <div class="noise"></div>
+
+    <!-- Navbar -->
+    <header
+        class="fixed top-0 w-full z-50 bg-white/50 backdrop-blur-md border-b border-stone-300 transition-all duration-500">
+        <div class="max-w-[1440px] mx-auto flex justify-between items-center px-6 py-4">
+            <div class="flex items-center gap-2">
+                <div class="w-8 h-8 bg-stone-900 text-white flex items-center justify-center rounded-sm">
+                    <iconify-icon icon="solar:pen-bold-duotone" class="text-xl"></iconify-icon>
+                </div>
+                <span class="font-display font-medium tracking-tight text-lg">ARTools<span
+                        class="text-stone-400">.PRECISION</span></span>
+            </div>
+            <nav class="hidden md:flex items-center gap-8 text-xs font-mono uppercase tracking-widest text-stone-500">
+                <a href="#" class="hover:text-stone-900 transition-colors">Design</a>
+                <a href="#" class="hover:text-stone-900 transition-colors">Tecnologia</a>
+                <a href="#" class="hover:text-stone-900 transition-colors">Especificações</a>
+            </nav>
+            <button
+                class="w-10 h-10 rounded-full border border-stone-300 flex items-center justify-center hover:bg-stone-100 transition-colors">
+                <iconify-icon icon="solar:hamburger-menu-linear" class="text-xl"></iconify-icon>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Hero Scroll Area -->
+    <div class="hero-container relative" id="hero-scroll">
+        <!-- Decorative Grid Lines (Swiss Engineering Vibe) -->
+        <div class="absolute inset-0 pointer-events-none z-[5] opacity-20 hidden md:block">
+            <div class="absolute left-12 top-0 bottom-0 w-[1px] bg-stone-900/10"></div>
+            <div class="absolute right-12 top-0 bottom-0 w-[1px] bg-stone-900/10"></div>
+            <div class="absolute top-1/2 left-0 right-0 h-[1px] bg-stone-900/10"></div>
+        </div>
+
+        <div class="hero-sticky">
+
+            <!-- Hidden Video Source -->
+            <video id="scrub-video" src="./assets/media/video2.mp4" muted playsinline
+                preload="auto"></video>
+
+            <!-- Canvas for Video Rendering -->
+            <canvas id="video-canvas"></canvas>
+            <div class="hero-gradient"></div>
+
+            <!-- Content -->
+            <div
+                class="content-layer max-w-[1440px] mx-auto w-full px-6 md:px-12 grid grid-cols-1 md:grid-cols-12 h-full">
+
+                <!-- Left Content -->
+                <div class="col-span-1 md:col-span-6 flex flex-col justify-center h-full pt-20 md:pt-0">
+
+                    <div class="mb-3">
+                        <div
+                            class="gsap-reveal inline-flex items-center gap-2 px-3 py-1 bg-white/40 backdrop-blur-sm border border-stone-200 rounded-full w-max">
+                            <span class="pulse-dot"></span>
+                            <span class="text-[9px] font-mono uppercase tracking-[0.2em] text-stone-600">Precision
+                                Series</span>
+                        </div>
+                    </div>
+
+                    <h1
+                        class="font-display text-6xl md:text-[6.5rem] lg:text-[7rem] font-bold tracking-[-0.04em] mb-5 flex flex-col leading-[0.92]">
+                        <span class="gsap-reveal text-stone-900">A caneta</span>
+                        <span class="gsap-reveal text-outline">mais tecnológica</span>
+                        <span class="gsap-reveal text-stone-900">do mundo.</span>
+                    </h1>
+
+                    <p
+                        class="gsap-reveal text-sm md:text-base text-stone-600 max-w-[320px] leading-snug font-light mb-6">
+                        O equilíbrio absoluto entre peso, fluxo e engenharia.
+                    </p>
+
+                    <div class="gsap-reveal flex flex-wrap gap-2">
+                        <button
+                            class="btn-premium relative overflow-hidden px-6 py-3 bg-stone-900 text-white rounded-sm font-mono text-[10px] uppercase tracking-widest z-10 flex items-center gap-2 group">
+                            <span class="absolute inset-0 w-full h-full -skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent opacity-0 group-hover:animate-[shimmer_1.5s_infinite] group-hover:opacity-100 pointer-events-none"></span>
+                            <span class="relative z-10">Comprar agora</span>
+                            <iconify-icon icon="solar:arrow-right-linear"
+                                class="relative z-10 text-sm group-hover:translate-x-1 transition-transform"></iconify-icon>
+                        </button>
+                        <button
+                            class="relative overflow-hidden px-6 py-3 border border-stone-900 text-stone-900 hover:bg-stone-900 hover:text-white transition-all duration-300 rounded-sm font-mono text-[10px] uppercase tracking-widest flex items-center gap-2 group">
+                            <span class="absolute inset-0 w-full h-full -skew-x-12 bg-gradient-to-r from-transparent via-white/20 to-transparent opacity-0 group-hover:animate-[shimmer_1.5s_infinite] group-hover:opacity-100 pointer-events-none"></span>
+                            Explorar
+                            <iconify-icon icon="solar:arrow-down-linear" class="text-sm group-hover:translate-y-1 transition-transform"></iconify-icon>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Elements (Indicators) -->
+                <div
+                    class="col-span-1 md:col-span-6 hidden md:flex flex-col justify-between items-end h-full py-24 pointer-events-none">
+                    <div class="text-[5rem] font-display font-bold text-outline opacity-30 leading-none">01</div>
+
+                    <div class="flex flex-col items-end gap-8">
+                        <div class="flex gap-2 pointer-events-auto">
+                            <button
+                                class="w-10 h-10 rounded-full bg-white/50 backdrop-blur border border-stone-300 flex items-center justify-center hover:bg-white hover:scale-110 transition-all">
+                                <iconify-icon icon="solar:alt-arrow-left-linear"></iconify-icon>
+                            </button>
+                            <button
+                                class="w-10 h-10 rounded-full bg-white/50 backdrop-blur border border-stone-300 flex items-center justify-center hover:bg-white hover:scale-110 transition-all">
+                                <iconify-icon icon="solar:alt-arrow-right-linear"></iconify-icon>
+                            </button>
+                        </div>
+
+                        <div class="flex items-center gap-4 origin-right -rotate-90 translate-x-4">
+                            <span class="text-[10px] font-mono uppercase tracking-widest text-stone-500">Scroll to
+                                explore</span>
+                            <div class="scroll-line"></div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+
+    <!-- Features Section (Native Light Theme) -->
+    <section
+        class="min-h-screen bg-[#EAEAE5] text-stone-900 py-32 px-6 md:px-12 w-full relative overflow-hidden border-t border-stone-300/50">
+
+        <!-- Subtle Background Grid/Noise -->
+        <div
+            class="absolute inset-0 bg-[url('data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNDAiIGhlaWdodD0iNDAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PGRlZnM+PHBhdHRlcm4gaWQ9ImdyaWQiIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgcGF0dGVyblVuaXRzPSJ1c2VyU3BhY2VPblVzZSI+PHBhdGggZD0iTSA0MCAwIEwgMCAwIDAgNDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0icmdiYSgwLDAsMCwwLjAyKSIgc3Ryb2tlLXdpZHRoPSIxIi8+PC9wYXR0ZXJuPjwvZGVmcz48cmVjdCB3aWR0aD0iMTAwJSIgaGVpZ2h0PSIxMDAlIiBmaWxsPSJ1cmwoI2dyaWQpIi8+PC9zdmc+')] opacity-50 pointer-events-none">
+        </div>
+
+        <div class="max-w-[1440px] mx-auto w-full relative z-10">
+            <!-- Top Text -->
+            <div class="max-w-3xl mb-24 gsap-reveal">
+                <h2 class="font-display text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight mb-6 text-stone-900">
+                    Arquitetura Monobloco</h2>
+                <p class="text-stone-600 text-lg md:text-xl leading-relaxed font-light">
+                    Engenharia suíça elevada ao limite. O corpo principal é usinado em alumínio aeroespacial, resultando
+                    em um equilíbrio ergonômico perfeito e uma estrutura praticamente indestrutível.
+                </p>
+            </div>
+
+            <!-- Bottom Grid -->
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-16 lg:gap-24 items-center">
+
+                <!-- Left Image Box -->
+                <div class="col-span-1 lg:col-span-7 relative group gsap-reveal">
+                    <!-- Glow Effect -->
+                    <div
+                        class="absolute -inset-1 bg-gradient-to-r from-stone-300 to-stone-50 rounded-[2rem] blur-xl opacity-60 group-hover:opacity-100 transition duration-1000">
+                    </div>
+
+                    <div
+                        class="relative bg-stone-50 border border-stone-200 rounded-[2rem] overflow-hidden aspect-[4/3] flex items-center justify-center p-3 backdrop-blur-md shadow-2xl">
+                        <!-- Imagem do Produto Gerada (Light/Luxury Mode Integrada) -->
+                        <img src="./assets/media/artools_pen_ad.png" alt="Caneta Tecnológica Luxo"
+                            class="w-full h-full object-cover rounded-[1.5rem] opacity-100 mix-blend-multiply group-hover:scale-105 transition-transform duration-1000" />
+
+                        <!-- Overlay Elements -->
+                        <div
+                            class="absolute top-1/4 left-1/4 w-10 h-10 rounded-xl bg-white/70 border border-stone-200 backdrop-blur-xl flex items-center justify-center shadow-lg">
+                            <iconify-icon icon="solar:pen-new-square-linear" class="text-stone-600"></iconify-icon>
+                        </div>
+                        <div
+                            class="absolute bottom-1/3 right-1/4 w-10 h-10 rounded-xl bg-white/70 border border-stone-200 backdrop-blur-xl flex items-center justify-center shadow-lg">
+                            <iconify-icon icon="solar:shield-check-linear" class="text-stone-600"></iconify-icon>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Right Features List -->
+                <div class="col-span-1 lg:col-span-5 flex flex-col gap-12">
+
+                    <!-- Item 01 -->
+                    <div class="flex gap-6 group gsap-reveal">
+                        <div class="flex-shrink-0 mt-1">
+                            <div
+                                class="w-12 h-12 rounded-full border border-stone-300 bg-stone-50 flex items-center justify-center font-mono text-xs text-stone-500 group-hover:border-stone-400 group-hover:text-stone-900 transition-colors duration-300">
+                                01
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="font-display text-xl font-medium text-stone-900 mb-2 transition-colors">Precisão
+                                Micrométrica</h3>
+                            <p class="text-sm text-stone-500 leading-relaxed font-light">
+                                O núcleo abriga um sistema de fluxo pressurizado, garantindo tinta de ultra fluidez
+                                constante. Uma resposta tátil imediata, independente do ângulo ou pressão do traço.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Item 02 -->
+                    <div class="flex gap-6 group gsap-reveal">
+                        <div class="flex-shrink-0 mt-1">
+                            <div
+                                class="w-12 h-12 rounded-full border border-stone-300 bg-stone-50 flex items-center justify-center font-mono text-xs text-stone-500 group-hover:border-stone-400 group-hover:text-stone-900 transition-colors duration-300">
+                                02
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="font-display text-xl font-medium text-stone-900 mb-2 transition-colors">
+                                Acabamento Anodizado</h3>
+                            <p class="text-sm text-stone-500 leading-relaxed font-light">
+                                Tratamento térmico de ponta. A textura premium anti-deslizante funde estética
+                                minimalista com aderência técnica absoluta, oferecendo controle superior.
+                            </p>
+                        </div>
+                    </div>
+
+                    <!-- Item 03 -->
+                    <div class="flex gap-6 group gsap-reveal">
+                        <div class="flex-shrink-0 mt-1">
+                            <div
+                                class="w-12 h-12 rounded-full border border-stone-300 bg-stone-50 flex items-center justify-center font-mono text-xs text-stone-500 group-hover:border-stone-400 group-hover:text-stone-900 transition-colors duration-300">
+                                03
+                            </div>
+                        </div>
+                        <div>
+                            <h3 class="font-display text-xl font-medium text-stone-900 mb-2 transition-colors">Mecanismo
+                                Silencioso</h3>
+                            <p class="text-sm text-stone-500 leading-relaxed font-light">
+                                Esqueça cliques mecânicos ruidosos. O acionamento possui amortecimento hidrodinâmico
+                                para uma retração suave, rápida e virtualmente inaudível.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- 3rd Fold: The Experience & Specs -->
+    <section class="min-h-screen bg-stone-900 text-stone-200 py-32 px-6 md:px-12 w-full relative overflow-hidden flex flex-col justify-center border-t border-stone-800">
+        
+        <!-- Big Typography Statement -->
+        <div class="max-w-[1440px] mx-auto w-full mb-32 flex flex-col items-center justify-center text-center mt-12">
+            <h2 class="font-display text-5xl md:text-7xl lg:text-8xl font-bold tracking-tighter text-white mb-8 leading-[1.1] gsap-reveal">
+                O pensamento não para.<br>
+                <span class="text-stone-500">Sua caneta também não.</span>
+            </h2>
+            <p class="text-stone-400 text-xl md:text-2xl max-w-2xl font-light gsap-reveal">
+                Projetada para eliminar o atrito entre a sua mente e a página. Autonomia inesgotável para quando a inspiração atacar.
+            </p>
+        </div>
+
+        <!-- Technical Specs Grid -->
+        <div class="max-w-[1000px] mx-auto w-full mb-32">
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 border-t border-stone-800 pt-16">
+                
+                <!-- Spec 1 -->
+                <div class="gsap-reveal flex flex-col items-center text-center p-8 rounded-2xl bg-stone-800/20 hover:bg-stone-800/60 transition-colors border border-transparent hover:border-stone-700/50 group">
+                    <iconify-icon icon="solar:ruler-pen-linear" class="text-4xl text-stone-500 mb-6 group-hover:text-stone-300 transition-colors"></iconify-icon>
+                    <div class="text-3xl font-display font-medium text-white mb-2">14.2<span class="text-lg text-stone-500 ml-1">g</span></div>
+                    <div class="text-sm text-stone-500 uppercase tracking-widest font-mono">Peso Perfeito</div>
+                </div>
+
+                <!-- Spec 2 -->
+                <div class="gsap-reveal flex flex-col items-center text-center p-8 rounded-2xl bg-stone-800/20 hover:bg-stone-800/60 transition-colors border border-transparent hover:border-stone-700/50 group">
+                    <iconify-icon icon="solar:battery-charge-linear" class="text-4xl text-stone-500 mb-6 group-hover:text-stone-300 transition-colors"></iconify-icon>
+                    <div class="text-3xl font-display font-medium text-white mb-2">72<span class="text-lg text-stone-500 ml-1">h</span></div>
+                    <div class="text-sm text-stone-500 uppercase tracking-widest font-mono">Autonomia</div>
+                </div>
+
+                <!-- Spec 3 -->
+                <div class="gsap-reveal flex flex-col items-center text-center p-8 rounded-2xl bg-stone-800/20 hover:bg-stone-800/60 transition-colors border border-transparent hover:border-stone-700/50 group">
+                    <iconify-icon icon="solar:layers-linear" class="text-4xl text-stone-500 mb-6 group-hover:text-stone-300 transition-colors"></iconify-icon>
+                    <div class="text-3xl font-display font-medium text-white mb-2">6000<span class="text-lg text-stone-500 ml-1">s</span></div>
+                    <div class="text-sm text-stone-500 uppercase tracking-widest font-mono">Liga Titânio</div>
+                </div>
+
+                <!-- Spec 4 -->
+                <div class="gsap-reveal flex flex-col items-center text-center p-8 rounded-2xl bg-stone-800/20 hover:bg-stone-800/60 transition-colors border border-transparent hover:border-stone-700/50 group">
+                    <iconify-icon icon="solar:waterdrops-linear" class="text-4xl text-stone-500 mb-6 group-hover:text-stone-300 transition-colors"></iconify-icon>
+                    <div class="text-3xl font-display font-medium text-white mb-2">0.5<span class="text-lg text-stone-500 ml-1">mm</span></div>
+                    <div class="text-sm text-stone-500 uppercase tracking-widest font-mono">Ponta Ativa</div>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Closing CTA -->
+        <div class="max-w-[1440px] mx-auto w-full flex flex-col items-center justify-center text-center gsap-reveal">
+            <div class="relative group cursor-pointer inline-block">
+                <div class="absolute -inset-4 bg-gradient-to-r from-stone-500 to-stone-700 rounded-full blur-xl opacity-20 group-hover:opacity-50 transition duration-1000"></div>
+                <button class="relative overflow-hidden bg-white text-stone-900 px-12 py-5 rounded-full font-display text-lg font-medium hover:scale-105 transition-transform duration-300 flex items-center gap-3 shadow-2xl group">
+                    <span class="absolute inset-0 w-full h-full -skew-x-12 bg-gradient-to-r from-transparent via-stone-900/10 to-transparent opacity-0 group-hover:animate-[shimmer_1.5s_infinite] group-hover:opacity-100 pointer-events-none"></span>
+                    <span class="relative z-10">Adquirir Agora</span>
+                    <iconify-icon icon="solar:arrow-right-linear" class="relative z-10 text-xl group-hover:translate-x-1 transition-transform"></iconify-icon>
+                </button>
+            </div>
+            <p class="text-stone-500 mt-6 text-sm font-light tracking-wide">Frete grátis mundial. Edição Limitada.</p>
+        </div>
+    </section>
+
+    <!-- 4th Fold: The Signature & Glow Box -->
+    <section class="h-screen bg-stone-950 text-stone-200 w-full relative overflow-hidden border-t border-stone-800 flex items-center justify-center">
+        
+        <!-- Video Background -->
+        <video class="absolute inset-0 w-full h-full object-cover opacity-60 mix-blend-screen" autoplay loop muted playsinline>
+            <source src="./assets/media/video2.mp4" type="video/mp4">
+        </video>
+        
+        <!-- Subtle gradient to ensure text readability -->
+        <div class="absolute inset-0 bg-gradient-to-l from-stone-950/90 via-stone-950/40 to-transparent z-0"></div>
+        
+        <div class="relative z-10 w-full max-w-[1440px] px-6 md:px-12 flex justify-end">
+            <!-- Flashlight Card from Gemini Template -->
+            <div class="flashlight-card relative border border-stone-800 bg-stone-900/60 rounded-[2rem] p-8 md:p-12 flex flex-col group overflow-hidden max-w-[480px] shadow-2xl backdrop-blur-xl gsap-reveal" onmousemove="const rect = this.getBoundingClientRect(); this.style.setProperty('--mouse-x', `${event.clientX - rect.left}px`); this.style.setProperty('--mouse-y', `${event.clientY - rect.top}px`);">
+                
+                <iconify-icon icon="solar:shield-star-bold-duotone" class="text-5xl md:text-6xl text-stone-500 mb-6 group-hover:text-white transition-colors duration-700"></iconify-icon>
+                
+                <h3 class="text-3xl md:text-4xl font-display font-medium text-white tracking-tight mb-4">
+                    Garantia<br>Vitalícia.
+                </h3>
+                
+                <p class="text-sm md:text-base text-stone-400 leading-relaxed font-light mb-8">
+                    Mais que uma ferramenta, um legado. Cada detalhe da arquitetura é esculpido com precisão milimétrica e protegido por uma garantia que transcende o tempo. O verdadeiro luxo é eterno.
+                </p>
+
+                <div class="flex items-center gap-3 text-xs uppercase tracking-widest font-mono text-stone-500">
+                    <span class="w-1.5 h-1.5 rounded-full bg-stone-500 group-hover:bg-white transition-colors duration-500 group-hover:animate-pulse"></span>
+                    The Signature Edition
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Check for reduced motion
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        // Initialize Lenis for Smooth Scroll (Agile & Responsive)
+        if (!prefersReducedMotion) {
+            const lenis = new Lenis({
+                duration: 0.8, // Menor duração para resposta mais rápida
+                easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+                smooth: true,
+                wheelMultiplier: 1.2, // Roda mais solta e veloz
+                touchMultiplier: 1.5
+            });
+
+            function raf(time) {
+                lenis.raf(time);
+                requestAnimationFrame(raf);
+            }
+            requestAnimationFrame(raf);
+
+            // Connect Lenis to ScrollTrigger
+            lenis.on('scroll', ScrollTrigger.update);
+            gsap.ticker.add((time) => { lenis.raf(time * 1000) });
+            gsap.ticker.lagSmoothing(0);
+        }
+
+        // Entrance Animations (Premium Blur + Translate, Snappy)
+        function playEntrance() {
+            gsap.set('.hero-reveal', { y: 24, opacity: 0, filter: 'blur(8px)' });
+            gsap.to('.hero-reveal', {
+                y: 0,
+                opacity: 1,
+                filter: 'blur(0px)',
+                duration: 0.8,
+                stagger: 0.05,
+                ease: "power3.out",
+                delay: 0.1
+            });
+        }
+        playEntrance();
+
+        // Exit Animations no Scroll (Instant Response)
+        if (!prefersReducedMotion) {
+            gsap.to(".hero-reveal", {
+                y: -24,
+                opacity: 0,
+                filter: "blur(8px)",
+                stagger: 0.01,
+                ease: "none",
+                scrollTrigger: {
+                    trigger: "#hero-scroll",
+                    start: "top top",
+                    end: "25% top",
+                    scrub: true
+                }
+            });
+
+            // Elementos visuais da direita também saem
+            gsap.to(".col-span-1.md\\:col-span-6.hidden", {
+                x: 30,
+                opacity: 0,
+                filter: "blur(6px)",
+                scrollTrigger: {
+                    trigger: "#hero-scroll",
+                    start: "top top",
+                    end: "20% top",
+                    scrub: true
+                }
+            });
+
+            // Animação da Segunda Dobra (Features)
+            gsap.set('.gsap-reveal', { y: 30, opacity: 0, filter: 'blur(8px)' });
+            ScrollTrigger.batch(".gsap-reveal", {
+                start: "top 85%",
+                onEnter: batch => gsap.to(batch, {
+                    y: 0,
+                    opacity: 1,
+                    filter: 'blur(0px)',
+                    duration: 1,
+                    stagger: 0.15,
+                    ease: "power3.out"
+                })
+            });
+        }
+
+        // Cinema-grade Video Scrubbing Engine
+        const video = document.getElementById('scrub-video');
+        const canvas = document.getElementById('video-canvas');
+        const ctx = canvas.getContext('2d', { alpha: false, willReadFrequently: false });
+
+        let videoDuration = 0;
+        let targetTime = 0;
+        let currentTime = 0;
+        let isReady = false;
+
+        // Resize Canvas otimizado para Retina (sem pesar GPU)
+        function resizeCanvas() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 1.5); // Limite 1.5x para performance
+            canvas.width = window.innerWidth * dpr;
+            canvas.height = window.innerHeight * dpr;
+            ctx.scale(dpr, dpr);
+            if (video.readyState >= 2) drawFrame();
+        }
+        window.addEventListener('resize', resizeCanvas);
+
+        // Core Render Function
+        function drawFrame() {
+            if (video.readyState < 2) return;
+            const videoRatio = video.videoWidth / video.videoHeight;
+            const canvasRatio = window.innerWidth / window.innerHeight;
+            let drawWidth, drawHeight, startX, startY;
+
+            if (canvasRatio > videoRatio) {
+                drawWidth = window.innerWidth;
+                drawHeight = window.innerWidth / videoRatio;
+                startX = 0;
+                startY = (window.innerHeight - drawHeight) / 2;
+            } else {
+                drawWidth = window.innerHeight * videoRatio;
+                drawHeight = window.innerHeight;
+                startX = (window.innerWidth - drawWidth) / 2;
+                startY = 0;
+            }
+
+            // Render frame no canvas
+            ctx.drawImage(video, startX, startY, drawWidth, drawHeight);
+        }
+
+        // Lerp Engine para suavização máxima com ALTA responsividade
+        function renderLoop() {
+            if (!isReady) {
+                requestAnimationFrame(renderLoop);
+                return;
+            }
+
+            // Lerp agressivo: 0.4 garante conexão tátil quase 1:1, removendo a sensação de peso.
+            const diff = targetTime - currentTime;
+            if (Math.abs(diff) > 0.001) {
+                currentTime += diff * 0.4;
+                video.currentTime = currentTime;
+            }
+
+            requestAnimationFrame(renderLoop);
+        }
+
+        // Se browser suporta requestVideoFrameCallback (Chrome/Edge/Safari), usa para max performance
+        if ('requestVideoFrameCallback' in HTMLVideoElement.prototype) {
+            function onVideoFrame() {
+                drawFrame();
+                video.requestVideoFrameCallback(onVideoFrame);
+            }
+            video.requestVideoFrameCallback(onVideoFrame);
+        } else {
+            // Fallback para navegadores sem rVFC
+            video.addEventListener('timeupdate', drawFrame);
+        }
+
+        // Initialize logic
+        function initVideoEngine() {
+            videoDuration = video.duration || 5; // fallback
+            resizeCanvas();
+            isReady = true;
+
+            if (!prefersReducedMotion) {
+                // ScrollTrigger controla apenas o targetTime
+                ScrollTrigger.create({
+                    trigger: "#hero-scroll",
+                    start: "top top",
+                    end: "bottom bottom",
+                    scrub: 0, // 0 pois a suavidade é feita pelo lerp no renderLoop
+                    onUpdate: (self) => {
+                        let calcTime = videoDuration * self.progress;
+                        targetTime = Math.min(calcTime, videoDuration - 0.05); // Evita loop no fim
+                    }
+                });
+
+                // Inicia loop de renderização (Lerp)
+                requestAnimationFrame(renderLoop);
+            } else {
+                video.playbackRate = 0.5;
+                video.loop = true;
+                video.play().catch(() => { });
+            }
+        }
+
+        video.addEventListener('loadedmetadata', initVideoEngine);
+        video.addEventListener('loadeddata', () => { if (!isReady) initVideoEngine(); });
+
+        // Force preload
+        video.load();
+
+    </script>
+</body>
+
+</html>
